@@ -1,0 +1,53 @@
+name: CI
+
+# Проверки самого комплекта. Комплект пишется на stdlib, поэтому окружение
+# создавать не нужно: хватает python3 раннера.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'install.py'
+      - 'kit/**'
+      - '.claude/skills/**'
+      - 'specs/sdd.py'
+      - 'tests/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'install.py'
+      - 'kit/**'
+      - '.claude/skills/**'
+      - 'specs/sdd.py'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Тесты и проверка спек
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12', '3.13']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Тесты комплекта
+        run: python3 -m unittest discover tests
+
+      - name: Проверка спек
+        # --strict требует отсутствия открытых изменений; его включает
+        # ci/github-sdd.yml после закрытия изменения self-hosting.
+        run: python3 specs/sdd.py check

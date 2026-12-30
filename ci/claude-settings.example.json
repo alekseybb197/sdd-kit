@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(*specs/sdd.py approve *)",
+      "Bash(*specs/sdd.py close *)"
+    ]
+  }
+}

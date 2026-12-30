@@ -1,0 +1,10 @@
+# Добавить в .gitlab-ci.yml. Образу нужны python3 и git: без git скрипт просматривает
+# и файлы, которых в репозитории нет.
+sdd:
+  stage: test
+  image: python:3.13
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - python3 specs/sdd.py check --strict
