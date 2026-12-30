@@ -1,0 +1,16 @@
+# Скопировать в .github/workflows/sdd.yml.
+# Отдельный workflow, а не job в ci.yml: там часто стоит paths-ignore для docs и *.md,
+# и правка одних спек осталась бы без проверки.
+name: SDD
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sdd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 specs/sdd.py check --strict

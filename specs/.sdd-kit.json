@@ -1,0 +1,17 @@
+{
+  "version": "0.3.1",
+  "python": "python3",
+  "skills_dir": ".claude/skills",
+  "rules_file": "CLAUDE.md",
+  "files": {
+    ".claude/skills/sdd-build/SKILL.md": "695f91e92c1219273eadf05c324b64380faeb8350f6226740266c6e512bd8d14",
+    ".claude/skills/sdd-spec/SKILL.md": "c2128c4ebd98c5457d9e58830456647e1a3b4e887e50584db07a808548ed55b8",
+    ".claude/skills/sdd-verify/SKILL.md": "070ebbfe3f7ed21d344d63beab329a052a3a857cf1d22d890c6cbf071812ad73",
+    "specs/REVIEW.md": "942234eb8bd249a0af1430304faca3cd26e88e019e4d6c7508439dc05d9eeb73",
+    "specs/_templates/change.md": "cd5310561164bd9fb831c90763e5b32e8411bfe3038873ea9a12bcd76686fd10",
+    "specs/_templates/plan.md": "b42969ec4bc3645fc0a325be469080eb426a6e845f3de8d215ce166fede72f71",
+    "specs/_templates/spec.md": "68bb2bf5a5f178a69d14e3b7c5c261023b416e50fe7b6a9c3a61e7e7a12e5078",
+    "specs/changes/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "specs/sdd.py": "09c284bbf7d66056c1657378069b3b8b604330c63dad425b1268d62b73145e12"
+  }
+}
