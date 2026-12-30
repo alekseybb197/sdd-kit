@@ -293,14 +293,54 @@ class Install(unittest.TestCase):
             subprocess.run([sys.executable, KIT / "install.py", d, "--dry-run"], check=True, capture_output=True)
             self.assertEqual([], list(Path(d).iterdir()))
 
+    # sdd:stand INSTALL-R9
+    def test_warns_about_older_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            run = lambda *a: subprocess.run([sys.executable, KIT / "install.py", d, *a], capture_output=True, text=True)
+            run()
+            man = root / "specs/.sdd-kit.json"
+            version = (KIT / "VERSION").read_text().strip()
+            state = json.loads(man.read_text(encoding="utf-8"))
+            state["version"] = "v9.9.9"
+            man.write_text(json.dumps(state), encoding="utf-8")
+            out = run()
+            self.assertEqual(0, out.returncode, out.stderr)
+            warning = next((line for line in out.stdout.splitlines() if "старше" in line), "")
+            self.assertIn("v9.9.9", warning)
+            self.assertIn(version, warning)
+            self.assertEqual(version, json.loads(man.read_text(encoding="utf-8"))["version"])
+            # Числа сравниваются, а не строки: строкой «v0.3.2» больше «v0.3.10», а по номеру — моложе.
+            state = json.loads(man.read_text(encoding="utf-8"))
+            state["version"] = "v0.3.10"
+            man.write_text(json.dumps(state), encoding="utf-8")
+            out = run()
+            self.assertEqual(0, out.returncode, out.stderr)
+            warning = next((line for line in out.stdout.splitlines() if "старше" in line), "")
+            self.assertIn("v0.3.10", warning)
+            self.assertIn(version, warning)
+            for same_or_newer in (version, "v0.0.1"):
+                state = json.loads(man.read_text(encoding="utf-8"))
+                state["version"] = same_or_newer
+                man.write_text(json.dumps(state), encoding="utf-8")
+                self.assertNotIn("старше", run().stdout)
+            state = json.loads(man.read_text(encoding="utf-8"))
+            state["version"] = "9.9.9"
+            man.write_text(json.dumps(state), encoding="utf-8")
+            self.assertIn("v9.9.9", run().stdout.splitlines()[0])
+
 
 class Release(unittest.TestCase):
     # sdd:unit RELEASE-R1
     def test_version_is_one(self):
         version = (KIT / "VERSION").read_text().strip()
+        self.assertRegex(version, r"^v\d+\.\d+\.\d+$")
         self.assertIn(f'VERSION = "{version}"', (KIT / "kit/specs/sdd.py").read_text(encoding="utf-8"))
+        out = subprocess.run([sys.executable, KIT / "kit/specs/sdd.py", "--version"],
+                             capture_output=True, text=True).stdout
+        self.assertIn(version, out)
         log = (KIT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertEqual(version, re.search(r"^## \[(\d+\.\d+\.\d+)\]", log, re.M).group(1))
+        self.assertEqual(version, re.search(r"^## \[(v\d+\.\d+\.\d+)\]", log, re.M).group(1))
 
     # sdd:unit RELEASE-R3
     def test_own_copy_is_untouched(self):

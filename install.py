@@ -29,6 +29,18 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def version_key(text: str):
+    """Числовые части версии vX.Y.Z; None, если номер нераспознан."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", text.strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def version_label(text: str) -> str:
+    """Номер в каноническом виде vX.Y.Z, даже если в файле записан без префикса."""
+    key = version_key(text)
+    return "v" + ".".join(map(str, key)) if key else text
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("target", type=Path)
@@ -50,7 +62,11 @@ def main() -> int:
     a.skills_dir = (a.skills_dir or past.get("skills_dir", ".claude/skills")).rstrip("/")
     a.rules_file = a.rules_file or past.get("rules_file", "CLAUDE.md")
     before = past.get("files", {})
-    print(f"sdd-kit {past.get('version', '—')} → {VERSION}{'  (пробный запуск)' if a.dry_run else ''}")
+    installed = version_label(past.get("version", "—"))
+    print(f"sdd-kit {installed} → {version_label(VERSION)}{'  (пробный запуск)' if a.dry_run else ''}")
+    old, new = version_key(installed), version_key(VERSION)
+    if old and new and new < old:
+        print(f"ВНИМАНИЕ: устанавливаемая версия {version_label(VERSION)} старше установленной {installed}")
 
     def adapt(text: str) -> str:
         return text.replace("python3 specs/sdd.py", f"{a.python} specs/sdd.py")
