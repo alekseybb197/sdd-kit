@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.3.1"  # версия комплекта; сверяется с файлом VERSION тестом
+VERSION = "v0.3.2"  # версия комплекта; сверяется с файлом VERSION тестом
 
 SPECS = Path(__file__).resolve().parent
 ROOT = SPECS.parent

@@ -1,7 +1,7 @@
 # История версий sdd-kit
 
-Нумерация — [Semantic Versioning 2.0.0](https://semver.org/lang/ru/). Номер один на весь комплект:
-файл `VERSION`, `sdd.py --version`, `specs/.sdd-kit.json` в проекте и git-тег `vX.Y.Z`.
+Нумерация — [Semantic Versioning 2.0.0](https://semver.org/lang/ru/). Номер вида `vX.Y.Z` один на весь комплект:
+файл `VERSION`, `sdd.py --version`, `specs/.sdd-kit.json` в проекте и git-тег.
 
 **Публичный контракт**, относительно которого считается совместимость:
 
@@ -25,9 +25,13 @@
 
 ## [Unreleased]
 
+## [v0.3.2] - 2026-12-31
+
 ### Добавлено
 - Комплект установлен в собственный репозиторий и ведётся по своим правилам: паспорт, области `install`
   и `release`, проверка кандидата на собственных спеках ([изменение](specs/changes/2026-12-27-self-hosting.md)).
+- Предупреждение при установке версии старше установленной: показаны обе версии, установка продолжается
+  ([изменение](specs/changes/2026-12-31-old-version-warning.md)).
 
 ### Изменено
 - Исходники скилов переехали в `kit/skills/`: из `kit/.claude/skills/` Claude Code подхватывал бы черновики
@@ -40,6 +44,8 @@
 - `.github/`: workflow'ы, шаблоны issue и PR переписаны под sdd-kit (убраны `ruff`/`mypy`/`pytest`,
   сборка бинарников backend-adapter). `ci.yml` запускает тесты на Python 3.10–3.13 и `sdd.py check`
   при правках `install.py`, `kit/`, `.claude/skills/`, `specs/sdd.py` и `tests/`.
+- Номер версии записывается с префиксом `v`: `VERSION`, `sdd.py --version`, `specs/.sdd-kit.json` и запись
+  `CHANGELOG.md` — вида `vX.Y.Z`, как git-тег. Установщик понимает и старые номера без `v`.
 
 ### Исправлено
 - Удалён оставшийся `kit/.claude/.gitkeep`: установщик создавал `.claude/` в целевом проекте при
